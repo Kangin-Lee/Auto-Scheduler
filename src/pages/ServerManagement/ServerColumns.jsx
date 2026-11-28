@@ -26,6 +26,9 @@ export const serverColumns = [
         {row.original.ip}
       </span>
     ),
+    meta: {
+      cellClassName: 'text-center',
+    },
   },
   {
     accessorKey: 'type',
@@ -35,6 +38,9 @@ export const serverColumns = [
         {row.original.type}
       </Badge>
     ),
+    meta: {
+      cellClassName: 'text-center',
+    },
   },
   {
     accessorKey: 'status',
@@ -62,6 +68,9 @@ export const serverColumns = [
         </Badge>
       );
     },
+    meta: {
+      cellClassName: 'text-center',
+    },
   },
   {
     id: 'actions',
@@ -81,5 +90,8 @@ export const serverColumns = [
         </Button>
       </div>
     ),
+    meta: {
+      cellClassName: 'text-center',
+    },
   },
 ];

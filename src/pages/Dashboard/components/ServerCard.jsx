@@ -58,25 +58,29 @@ const statusConfig = {
     completed: {
         label: '완료',
         icon: CheckCircle2,
-        badge: 'secondary',
-        border: 'border-emerald-500',
+        badgeClass:
+            'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+        border: 'border-green-500',
     },
     running: {
         label: '실행 중',
         icon: Clock,
-        badge: 'default',
+        badgeClass:
+            'border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-400',
         border: 'server-card-running',
     },
     pending: {
         label: '실행 전',
         icon: Clock,
-        badge: 'outline',
+        badgeClass:
+            'border-slate-500/30 bg-slate-500/10 text-slate-600 dark:text-slate-400',
         border: 'border-border',
     },
     error: {
         label: '오류',
         icon: AlertTriangle,
-        badge: 'destructive',
+        badgeClass:
+            'border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400',
         border: 'border-destructive',
     },
 };
@@ -214,14 +218,17 @@ function ServerCard({ server }) {
                         </div>
 
                         <div className="flex items-center justify-between">
-                            <Badge variant={status.badge}>
+                            <Badge
+                                variant="outline"
+                                className={`gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${status.badgeClass}`}
+                            >
                                 <StatusIcon
-                                    className={`mr-1 size-3 ${
-                                        server.status === 'running'
+                                    className={`size-3 ${server.status === 'running'
                                             ? 'animate-spin'
                                             : ''
-                                    }`}
+                                        }`}
                                 />
+
                                 {status.label}
                             </Badge>
 

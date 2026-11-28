@@ -152,24 +152,60 @@ function ScheduleCountdown() {
     return () => clearInterval(timer);
   }, []);
 
+  // 남은 시간을 초 단위로 변환
+  const [hours, minutes, seconds] = remainingTime.split(':').map(Number);
+  const totalSeconds = hours * 3600 + minutes * 60 + seconds;
+
+  // 남은 시간에 따른 색상
+  const countdownStyle =
+    totalSeconds <= 15 * 60
+      ? {
+          wrapper: 'border-red-500/30 bg-red-500/10 dark:border-red-400/30 dark:bg-red-500/10',
+          dot: 'bg-red-500 dark:bg-red-400',
+          icon: 'text-red-600 dark:text-red-400',
+          text: 'text-red-700 dark:text-red-300',
+          ring: 'ring-red-500/20',
+        }
+      : totalSeconds <= 75 * 60
+        ? {
+            wrapper: 'border-orange-500/30 bg-orange-500/10 dark:border-orange-400/30 dark:bg-orange-500/10',
+            dot: 'bg-orange-500 dark:bg-orange-400',
+            icon: 'text-orange-600 dark:text-orange-400',
+            text: 'text-orange-700 dark:text-orange-300',
+            ring: 'ring-orange-500/20',
+          }
+        : {
+            wrapper: 'border-blue-500/20 bg-blue-500/5 dark:border-blue-400/20 dark:bg-blue-500/10',
+            dot: 'bg-blue-500 dark:bg-blue-400',
+            icon: 'text-blue-600 dark:text-blue-400',
+            text: 'text-blue-700 dark:text-blue-300',
+            ring: 'ring-blue-500/15',
+          };
+
   return (
     <div
       title="매일 21:30 실행 예정"
-      className="hidden items-center gap-2.5 rounded-full border border-blue-500/20 bg-blue-500/5 px-3 py-1.5 transition-colors duration-300 dark:border-blue-400/20 dark:bg-blue-500/10 sm:flex"
+      className={`hidden items-center gap-2.5 rounded-full border px-3 py-1.5 transition-colors duration-500 sm:flex ${countdownStyle.wrapper}`}
     >
       <span className="relative flex size-2 shrink-0">
-        <span className="absolute inline-flex size-full animate-ping rounded-full bg-blue-400 opacity-75" />
-        <span className="relative inline-flex size-2 rounded-full bg-blue-500 dark:bg-blue-400" />
+        <span
+          className={`absolute inline-flex size-full animate-ping rounded-full opacity-75 ${countdownStyle.dot}`}
+        />
+        <span
+          className={`relative inline-flex size-2 rounded-full ${countdownStyle.dot}`}
+        />
       </span>
 
-      <CalendarClock className="size-3.5 shrink-0 text-blue-600 dark:text-blue-400" />
+      <CalendarClock className={`size-3.5 shrink-0 ${countdownStyle.icon}`} />
 
       <span className="text-xs font-medium text-muted-foreground">
-        다음 스케줄
+        다음 스케줄까지
       </span>
 
-      <span className="rounded bg-background/80 px-1.5 py-0.5 font-mono text-xs font-semibold tabular-nums tracking-tight text-blue-700 ring-1 ring-blue-500/15 dark:bg-background/60 dark:text-blue-300">
-        {remainingTime}
+      <span
+        className={`rounded bg-background/80 px-1.5 py-0.5 font-mono text-xs font-semibold tabular-nums tracking-tight ring-1 dark:bg-background/60 ${countdownStyle.text} ${countdownStyle.ring}`}
+      >
+        -{remainingTime}
       </span>
 
       <span className="hidden font-mono text-[11px] text-muted-foreground/80 xl:inline">
@@ -185,7 +221,7 @@ function Header() {
       {/* 왼쪽 영역 */}
       <div className="flex items-center gap-3">
         <SidebarTrigger />
-        <Separator orientation="vertical" className="h-5" />
+        <Separator orientation="vertical" />
 
         <div className="text-sm text-muted-foreground">
           Scheduler Monitoring
@@ -198,24 +234,14 @@ function Header() {
 
         <ThemeToggle />
 
-        <Button
-          variant="ghost"
-          size="icon"
-          className="relative"
-          aria-label="알림"
-        >
-          <Bell className="size-5" />
-          <span className="absolute right-2 top-2 size-2 rounded-full bg-red-500 ring-2 ring-background" />
-        </Button>
-
-        <Separator orientation="vertical" className="h-5" />
+        {/* <Separator orientation="vertical" />
 
         <div className="flex items-center gap-2">
           <div className="flex size-8 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
-            A
+            관
           </div>
-          <span className="text-sm font-medium">Admin</span>
-        </div>
+          <span className="text-sm font-medium">관리자</span>
+        </div> */}
       </div>
     </header>
   );

@@ -34,6 +34,7 @@ import {
 } from '@/components/ui/alert-dialog';
 
 import PageHeader from '@/components/layout/PageHeader';
+import { Badge } from '@/components/ui/badge';
 
 
 // 다음 스케줄까지 남은 시간 계산
@@ -58,11 +59,14 @@ const getRemainingTime = () => {
         (diff % (1000 * 60)) / 1000
     );
 
-    return [
-        String(hours).padStart(2, '0'),
-        String(minutes).padStart(2, '0'),
-        String(seconds).padStart(2, '0'),
-    ].join(':');
+    return {
+        text: [
+            String(hours).padStart(2, '0'),
+            String(minutes).padStart(2, '0'),
+            String(seconds).padStart(2, '0'),
+        ].join(':'),
+        totalSeconds: Math.floor(diff / 1000),
+    };
 };
 
 
@@ -173,6 +177,14 @@ function Dashboard() {
         return () => clearInterval(timer);
     }, []);
 
+    // 남은 시간에 따른 카운트다운 색상
+    const countdownColor =
+        remainingTime.totalSeconds <= 15 * 60
+            ? 'text-red-500'
+            : remainingTime.totalSeconds <= 60 * 60
+                ? 'text-orange-500'
+                : 'text-blue-500';
+
     // 서버 통계
     const completedCount = servers.filter(
         (server) => server.status === 'completed'
@@ -205,10 +217,10 @@ function Dashboard() {
         },
         {
             title: '다음 스케줄',
-            value: remainingTime,
+            value: `-${remainingTime.text}`,
             description: '다음 실행까지 남은 시간',
             icon: CalendarClock,
-            color: 'text-blue-500',
+            color: countdownColor,
         },
     ];
 
@@ -218,25 +230,29 @@ function Dashboard() {
             label: '완료',
             count: completedCount,
             color: 'bg-emerald-500',
+            badgeClass: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
         },
         {
             label: '실행 중',
             count: servers.filter(
                 (server) => server.status === 'running'
             ).length,
-            color: 'bg-green-400',
+            color: 'bg-blue-500',
+            badgeClass: 'border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-400',
         },
         {
             label: '실행 전',
             count: servers.filter(
                 (server) => server.status === 'pending'
             ).length,
-            color: 'bg-muted-foreground',
+            color: 'bg-slate-500',
+            badgeClass: 'border-slate-500/30 bg-slate-500/10 text-slate-600 dark:text-slate-400',
         },
         {
             label: '오류',
             count: errorCount,
             color: 'bg-red-500',
+            badgeClass: 'border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400',
         },
     ];
 
@@ -295,11 +311,10 @@ function Dashboard() {
                                     </p>
 
                                     <p
-                                        className={`text-xl font-bold tabular-nums ${
-                                            stat.title === '다음 스케줄'
-                                                ? 'font-mono tracking-tight text-blue-500'
-                                                : ''
-                                        }`}
+                                        className={`text-xl font-bold tabular-nums ${stat.title === '다음 스케줄'
+                                            ? `font-mono tracking-tight ${stat.color}`
+                                            : ''
+                                            }`}
                                     >
                                         {stat.value}
                                     </p>
@@ -367,28 +382,25 @@ function Dashboard() {
                 </div>
 
                 {/* 실행 상태 요약 */}
-                <Card>
-                    <CardContent className="flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-2.5">
-                        {statusCounts.map((item) => (
-                            <div
-                                key={item.label}
-                                className="flex items-center gap-1.5 text-xs"
-                            >
-                                <span
-                                    className={`size-2 rounded-full ${item.color}`}
-                                />
+                <div className="flex flex-wrap items-center gap-2">
+                    {statusCounts.map((item) => (
+                        <Badge
+                            key={item.label}
+                            variant="outline"
+                            className={`gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${item.badgeClass}`}
+                        >
+                            <span
+                                className={`size-2 rounded-full ${item.color}`}
+                            />
 
-                                <span className="text-muted-foreground">
-                                    {item.label}
-                                </span>
+                            <span>{item.label}</span>
 
-                                <span className="font-semibold tabular-nums">
-                                    {item.count}
-                                </span>
-                            </div>
-                        ))}
-                    </CardContent>
-                </Card>
+                            <span className="font-bold tabular-nums">
+                                {item.count}
+                            </span>
+                        </Badge>
+                    ))}
+                </div>
 
                 {/* 서버 카드 */}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
@@ -417,11 +429,10 @@ function Dashboard() {
                         <div className="mb-2 flex size-10 items-center justify-center rounded-full bg-muted">
                             {ActionIcon && (
                                 <ActionIcon
-                                    className={`size-5 ${
-                                        activeAction === 'stop'
-                                            ? 'text-destructive'
-                                            : 'text-muted-foreground'
-                                    }`}
+                                    className={`size-5 ${activeAction === 'stop'
+                                        ? 'text-destructive'
+                                        : 'text-muted-foreground'
+                                        }`}
                                 />
                             )}
                         </div>
